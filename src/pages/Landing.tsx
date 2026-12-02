@@ -105,6 +105,13 @@ type AppInfo = {
 export default function Landing() {
   const apps: AppInfo[] = [
     {
+      path: '/mahabharata',
+      title: 'The Mahabharata',
+      description: 'Read an expanded abridgment with chapter navigation, editorial notes, and an offline download.',
+      icon: '📖',
+      color: '#52528c',
+    },
+    {
       path: '/ticketPriceGenerator',
       title: 'Fare Calculator',
       description:

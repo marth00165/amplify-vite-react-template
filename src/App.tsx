@@ -25,6 +25,7 @@ import { FollowingPage } from './pages/FollowingPage';
 import TrackerPublicPage from './pages/TrackerPublicPage';
 import MarketCycleAnalyzer from './pages/MarketCycleAnalyzer';
 import Samelle from './pages/Samelle';
+import Mahabharata from './pages/Mahabharata';
 
 export default function App() {
   return (
@@ -50,6 +51,7 @@ export default function App() {
             element={<MarketCycleAnalyzer />}
           />
           <Route path='/samelle' element={<Samelle />} />
+          <Route path='/mahabharata' element={<Mahabharata />} />
           <Route
             path='/foodChallenge/tracker/:trackerId'
             element={<TrackerPublicPage />}

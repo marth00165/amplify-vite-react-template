@@ -211,6 +211,7 @@ export default function Navbar() {
               <NavLink to='/dashboard'>Dashboard</NavLink>
               <NavLink to='/jobs'>Jobs</NavLink>
               <NavLink to='/timer'>Timer</NavLink>
+              <NavLink to='/mahabharata'>Mahabharata</NavLink>
               <NavLink to='/ticketPriceGenerator'>Fares</NavLink>
               <NavLink to='/findTrackers'>Find Trackers</NavLink>
               {followedCount > 0 && (
