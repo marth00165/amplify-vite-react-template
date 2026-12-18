@@ -590,6 +590,8 @@ const padIcons: Record<SoundFeature, IconType> = {
   download: FiDownload,
   collapseAll: FiChevronsUp,
 };
+const collapsedFolders = () =>
+  new Set(allFolders(soundLibrary).map((item) => item.id));
 export default function ArchiveSoundLab({
   sounds,
   onSignIn,
@@ -601,12 +603,10 @@ export default function ArchiveSoundLab({
   const [focused, setFocused] = useState<SoundFeature | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [closed, setClosed] = useState(
-    new Set<string>(['hums', 'alerts', 'ships', 'droids'])
-  );
+  const [closed, setClosed] = useState(collapsedFolders);
   const [starred, setStarred] = useState(new Set<string>());
   const [message, setMessage] = useState(
-    'Choose a pad above to edit its sound.'
+    'Choose a pad above to edit its sound.',
   );
   const editing = draft !== null;
   const displayed = draft ?? sounds.assignments;
@@ -615,7 +615,7 @@ export default function ArchiveSoundLab({
   const visible = useMemo(() => filterNodes(soundLibrary, query), [query]);
   const changes = draft
     ? soundFeatures.filter(
-        (feature) => draft[feature.id] !== sounds.assignments[feature.id]
+        (feature) => draft[feature.id] !== sounds.assignments[feature.id],
       ).length
     : 0;
   const toggle = (item: SoundNode) => {
@@ -639,7 +639,7 @@ export default function ArchiveSoundLab({
     setMessage(
       `Editing ${
         soundFeatures.find((feature) => feature.id === id)!.name
-      }. Choose a sound or No sound.`
+      }. Choose a sound or No sound.`,
     );
   };
   const clearFocus = () => {
@@ -647,7 +647,7 @@ export default function ArchiveSoundLab({
     setFocused(null);
     setSelectedId(null);
     setMessage(
-      'Selection cleared. Your draft changes are kept. Choose another pad.'
+      'Selection cleared. Your draft changes are kept. Choose another pad.',
     );
   };
   const startEditing = () => {
@@ -655,6 +655,8 @@ export default function ArchiveSoundLab({
     setDraft({ ...sounds.assignments });
     setFocused(null);
     setSelectedId(null);
+    setQuery('');
+    setClosed(collapsedFolders());
     setMessage('Choose a pad above to edit its sound.');
   };
   const cancelEditing = () => {
@@ -678,27 +680,27 @@ export default function ArchiveSoundLab({
     setMessage(
       `${target!.name}: ${
         id ? soundById.get(id)!.name : 'No sound'
-      }. Draft updated; save all sounds to apply.`
+      }. Draft updated; save all sounds to apply.`,
     );
   };
   return (
-    <Soundboard aria-label="Galactic soundboard">
-      <div className="sb-header">
-        <div className="sb-heading">
+    <Soundboard aria-label='Galactic soundboard'>
+      <div className='sb-header'>
+        <div className='sb-heading'>
           <FiHeadphones />
           <h2>Soundboard</h2>
-          <span className="sb-kicker">YOUR GALAXY. YOUR SOUND.</span>
+          <span className='sb-kicker'>YOUR GALAXY. YOUR SOUND.</span>
         </div>
-        <div className="sb-controls">
+        <div className='sb-controls'>
           <label>
             Volume{' '}
             <input
               disabled={sounds.isSaving}
-              aria-label="Sound effects volume"
-              type="range"
-              min="0"
-              max="1"
-              step=".01"
+              aria-label='Sound effects volume'
+              type='range'
+              min='0'
+              max='1'
+              step='.01'
               value={sounds.volume}
               onChange={(event) => sounds.setVolume(Number(event.target.value))}
             />
@@ -725,21 +727,21 @@ export default function ArchiveSoundLab({
                   setFocused(null);
                   setSelectedId(null);
                   setMessage(
-                    'Default sounds loaded into the draft. Save to apply.'
+                    'Default sounds loaded into the draft. Save to apply.',
                   );
                 }}
               >
                 <FiRotateCcw /> Reset draft
               </button>
               <button
-                className="sb-secondary"
+                className='sb-secondary'
                 disabled={sounds.isSaving}
                 onClick={cancelEditing}
               >
                 Cancel editing
               </button>
               <button
-                className="sb-primary"
+                className='sb-primary'
                 disabled={sounds.isSaving || !sounds.canEdit}
                 onClick={() => void save()}
               >
@@ -749,7 +751,7 @@ export default function ArchiveSoundLab({
             </>
           ) : (
             <button
-              className="sb-primary"
+              className='sb-primary'
               disabled={!sounds.canEdit}
               onClick={startEditing}
             >
@@ -758,12 +760,12 @@ export default function ArchiveSoundLab({
           )}
         </div>
       </div>
-      <p className="sb-intro">
+      <p className='sb-intro'>
         {editing
           ? 'Click a pad to focus it, then choose its sound below. Your app keeps using the saved sounds until you save all edits.'
           : 'Press a pad to play its sound. Edit sounds to customize the same sounds used by the app’s features.'}
       </p>
-      <div className="sb-profile">
+      <div className='sb-profile'>
         <p>
           {sounds.profileLoading ? (
             'Loading your sound profile...'
@@ -790,27 +792,27 @@ export default function ArchiveSoundLab({
         )}
       </div>
       {sounds.syncError && (
-        <p className="sb-profile-error" role="alert">
+        <p className='sb-profile-error' role='alert'>
           {sounds.syncError}
         </p>
       )}
-      <div className="sb-mode">
+      <div className='sb-mode'>
         <strong>{editing ? 'EDITING / DRAFT' : 'SAVED / PLAY MODE'}</strong>
         <span>
           {editing
             ? `${changes} unsaved ${changes === 1 ? 'change' : 'changes'}`
             : `${
                 soundFeatures.filter(
-                  (feature) => sounds.assignments[feature.id]
+                  (feature) => sounds.assignments[feature.id],
                 ).length
               } assigned · ${
                 soundFeatures.filter(
-                  (feature) => !sounds.assignments[feature.id]
+                  (feature) => !sounds.assignments[feature.id],
                 ).length
               } silent`}
         </span>
       </div>
-      <div className="sb-pads" role="group" aria-label="Feature sound pads">
+      <div className='sb-pads' role='group' aria-label='Feature sound pads'>
         {soundFeatures.map((feature, index) => {
           const id = displayed[feature.id];
           const Icon = padIcons[feature.id];
@@ -839,11 +841,11 @@ export default function ArchiveSoundLab({
                   : 'No sound assigned. Choose Edit sounds to assign one.'
               }
             >
-              <span className="sb-pad-face">
-                <span className="sb-pad-number">0{index + 1}</span>
+              <span className='sb-pad-face'>
+                <span className='sb-pad-number'>0{index + 1}</span>
                 <Icon />
-                <span className="sb-pad-name">{feature.name}</span>
-                <span className="sb-pad-sound">
+                <span className='sb-pad-name'>{feature.name}</span>
+                <span className='sb-pad-sound'>
                   {id ? soundById.get(id)!.name : 'No sound'}
                 </span>
               </span>
@@ -853,11 +855,11 @@ export default function ArchiveSoundLab({
       </div>
       {editing && (
         <section
-          aria-label="Assign sound space"
+          aria-label='Assign sound space'
           aria-busy={sounds.isSaving}
           {...(sounds.isSaving ? { inert: '' } : {})}
         >
-          <div className="sb-editor-heading">
+          <div className='sb-editor-heading'>
             <h3>Assign sound space</h3>
             <p>
               {target
@@ -865,16 +867,16 @@ export default function ArchiveSoundLab({
                 : 'Choose a focused button above. You can browse and preview the library while editing.'}
             </p>
           </div>
-          <div className="sb-columns">
-            <section className="sb-library" aria-label="Sound library">
-              <div className="sb-section-label">
+          <div className='sb-columns'>
+            <section className='sb-library' aria-label='Sound library'>
+              <div className='sb-section-label'>
                 SOUND LIBRARY <span>{soundTracks.length} SOUNDS · CC0</span>
               </div>
-              <label className="sb-search">
+              <label className='sb-search'>
                 <FiSearch />
                 <input
-                  aria-label="Search sounds"
-                  placeholder="Find a saber, Force power, or droid..."
+                  aria-label='Search sounds'
+                  placeholder='Find a saber, Force power, or droid...'
                   value={query}
                   onChange={(event) => {
                     setQuery(event.target.value);
@@ -883,14 +885,14 @@ export default function ArchiveSoundLab({
                 />
                 {query && (
                   <button
-                    aria-label="Clear sound search"
+                    aria-label='Clear sound search'
                     onClick={() => setQuery('')}
                   >
                     <FiX />
                   </button>
                 )}
               </label>
-              <div className="sb-folder-tools">
+              <div className='sb-folder-tools'>
                 <button onClick={() => setClosed(new Set())}>
                   Expand sound folders
                 </button>
@@ -898,20 +900,20 @@ export default function ArchiveSoundLab({
                   onClick={() => {
                     sounds.playFeature('collapseAll');
                     setClosed(
-                      new Set(allFolders(soundLibrary).map((item) => item.id))
+                      new Set(allFolders(soundLibrary).map((item) => item.id)),
                     );
                   }}
                 >
                   Collapse sound folders
                 </button>
               </div>
-              <div className="sb-tree-scroll">
+              <div className='sb-tree-scroll'>
                 {visible.length ? (
                   <FileTree
                     items={visible}
                     isExpanded={(item) => !closed.has(item.id)}
-                    listClassName="ga-tree"
-                    branchClassName="ga-branch"
+                    listClassName='ga-tree'
+                    branchClassName='ga-branch'
                     exitDurationMs={500}
                     renderRow={({
                       item,
@@ -921,7 +923,7 @@ export default function ArchiveSoundLab({
                       closing,
                       label,
                     }) => (
-                      <div className="sb-sound-row">
+                      <div className='sb-sound-row'>
                         <button
                           className={`ga-node sb-node ${
                             isFolder ? 'folder' : 'file'
@@ -946,7 +948,7 @@ export default function ArchiveSoundLab({
                             }
                           }}
                         >
-                          <span className="ga-chevron">
+                          <span className='ga-chevron'>
                             {isFolder && (
                               <SaberToggle expanded={expanded || closing} />
                             )}
@@ -956,11 +958,11 @@ export default function ArchiveSoundLab({
                           ) : (
                             <FiMusic />
                           )}
-                          <span className="ga-label">{label}</span>
+                          <span className='ga-label'>{label}</span>
                           {!isFolder && starred.has(item.id) && (
                             <FiStar
-                              aria-label="Starred sound"
-                              fill="currentColor"
+                              aria-label='Starred sound'
+                              fill='currentColor'
                             />
                           )}
                           <small>
@@ -971,7 +973,7 @@ export default function ArchiveSoundLab({
                         </button>
                         {!isFolder && (
                           <button
-                            className="sb-preview"
+                            className='sb-preview'
                             aria-label={`${
                               sounds.playing === item.id ? 'Stop' : 'Play'
                             } ${item.name}`}
@@ -993,7 +995,7 @@ export default function ArchiveSoundLab({
                     )}
                   />
                 ) : (
-                  <div className="sb-empty">
+                  <div className='sb-empty'>
                     No sounds found. Try “saber”, “Force”, or “droid”.
                   </div>
                 )}
@@ -1001,15 +1003,15 @@ export default function ArchiveSoundLab({
             </section>
 
             <section
-              className="sb-assignments"
-              aria-label="Focused button sound assignment"
+              className='sb-assignments'
+              aria-label='Focused button sound assignment'
             >
-              <div className="sb-section-label">
+              <div className='sb-section-label'>
                 FOCUSED BUTTON <span>DRAFT ONLY</span>
               </div>
               {target && draft ? (
                 <>
-                  <div className="sb-current-assignment">
+                  <div className='sb-current-assignment'>
                     <h3>{target.name}</h3>
                     <p>{target.description}</p>
                     <small>CURRENT DRAFT ASSIGNMENT</small>
@@ -1020,10 +1022,10 @@ export default function ArchiveSoundLab({
                     </strong>
                   </div>
                   {selected ? (
-                    <div className="sb-selected">
-                      <div className="sb-selected-title">
+                    <div className='sb-selected'>
+                      <div className='sb-selected-title'>
                         <h3>{selected.name}</h3>
-                        <div className="sb-assignment-icons">
+                        <div className='sb-assignment-icons'>
                           <button
                             aria-label={
                               starred.has(selected.id)
@@ -1052,7 +1054,7 @@ export default function ArchiveSoundLab({
                             />
                           </button>
                           <a
-                            aria-label="Download selected sound"
+                            aria-label='Download selected sound'
                             href={`/audio/galactic/${selected.file}`}
                             download={selected.file}
                             onClick={() => sounds.playFeature('download')}
@@ -1075,48 +1077,48 @@ export default function ArchiveSoundLab({
                       <p>{selected.description}</p>
                       <a
                         href={selected.source}
-                        target="_blank"
-                        rel="noreferrer"
+                        target='_blank'
+                        rel='noreferrer'
                       >
                         {selected.creator} · CC0 · {selected.duration} ↗
                       </a>
                     </div>
                   ) : (
-                    <p className="sb-hint">
+                    <p className='sb-hint'>
                       Select a sound from the explorer, or leave this button
                       silent.
                     </p>
                   )}
-                  <div className="sb-assignment-actions">
+                  <div className='sb-assignment-actions'>
                     <button
-                      className="sb-primary"
+                      className='sb-primary'
                       disabled={!selected}
                       onClick={() => selected && assign(selected.id)}
                       aria-label={`Assign selected sound to ${target.name}`}
                     >
                       Assign selected sound
                     </button>
-                    <button className="sb-secondary" onClick={clearFocus}>
+                    <button className='sb-secondary' onClick={clearFocus}>
                       Cancel
                     </button>
                   </div>
-                  <div className="sb-assignment-actions">
+                  <div className='sb-assignment-actions'>
                     <button
-                      className="sb-no-sound"
+                      className='sb-no-sound'
                       aria-pressed={draft[target.id] === null}
                       onClick={() => assign(null)}
                     >
                       <FiVolumeX /> No sound
                     </button>
                   </div>
-                  <p className="sb-hint">
+                  <p className='sb-hint'>
                     Assignments stay in your draft until you choose Save all
                     sounds. Cancel here clears the focused button; Cancel
                     editing discards the whole draft.
                   </p>
                 </>
               ) : (
-                <div className="sb-blank">
+                <div className='sb-blank'>
                   <FiCrosshair />
                   <h3>Choose a pad to edit</h3>
                   <p>
@@ -1129,16 +1131,16 @@ export default function ArchiveSoundLab({
           </div>
         </section>
       )}
-      <div className="sb-footer">
-        <p className="sb-status" role="status">
+      <div className='sb-footer'>
+        <p className='sb-status' role='status'>
           {sounds.error || (editing ? message : sounds.notice)}
           {sounds.playing
             ? ` Playing: ${soundById.get(sounds.playing)?.name}.`
             : ''}
         </p>
-        <p className="sb-credit">
+        <p className='sb-credit'>
           {soundTracks.length} creator-made sci-fi sounds ·{' '}
-          <a href="/audio/galactic/CREDITS.md" target="_blank" rel="noreferrer">
+          <a href='/audio/galactic/CREDITS.md' target='_blank' rel='noreferrer'>
             Sources & CC0 licenses
           </a>
         </p>

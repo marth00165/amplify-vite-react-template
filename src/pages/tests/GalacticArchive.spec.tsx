@@ -57,14 +57,17 @@ const setup = () =>
     React.createElement(
       MemoryRouter,
       null,
-      React.createElement(GalacticArchive)
-    )
+      React.createElement(GalacticArchive),
+    ),
   );
 const click = (name: string) =>
   fireEvent.click(screen.getByRole('button', { name }));
 const enter = () => click('Edit sounds');
 const focus = (name: string) => click(`Edit sound for ${name}`);
-const choose = (name: string) => click(`Select sound: ${name}`);
+const choose = (name: string) => {
+  click('Expand sound folders');
+  click(`Select sound: ${name}`);
+};
 const assign = (feature: string, sound: string) => {
   choose(sound);
   click(`Assign selected sound to ${feature}`);
@@ -93,8 +96,8 @@ describe('Galactic soundboard', () => {
       expect(
         screen
           .getByRole('button', { name: 'Edit sounds' })
-          .hasAttribute('disabled')
-      ).toBe(false)
+          .hasAttribute('disabled'),
+      ).toBe(false),
     );
     enter();
     focus('Open folder');
@@ -109,7 +112,7 @@ describe('Galactic soundboard', () => {
       'pilot-a',
       expect.objectContaining({
         assignments: expect.objectContaining({ folderOpen: 'force' }),
-      })
+      }),
     );
     expect(within(pad('Open folder')).getByText('Force push')).toBeTruthy();
   });
@@ -118,27 +121,33 @@ describe('Galactic soundboard', () => {
     setup();
     expect(
       within(
-        screen.getByRole('group', { name: 'Feature sound pads' })
-      ).getAllByRole('button')
+        screen.getByRole('group', { name: 'Feature sound pads' }),
+      ).getAllByRole('button'),
     ).toHaveLength(8);
     expect(pad('Select file').disabled).toBe(true);
     expect(screen.queryByRole('textbox', { name: 'Search sounds' })).toBeNull();
     expect(screen.queryByText('Archive explorer')).toBeNull();
     click('Play Open folder');
     expect(AudioMock).toHaveBeenLastCalledWith(
-      '/audio/galactic/saber-ignition-pip.mp3'
+      '/audio/galactic/saber-ignition-pip.mp3',
     );
     enter();
     expect(screen.getByRole('textbox', { name: 'Search sounds' })).toBeTruthy();
     expect(screen.getByText('Choose a pad to edit')).toBeTruthy();
     expect(
-      screen.queryByRole('button', { name: /Assign selected sound to/ })
+      screen.getAllByRole('button', { expanded: false }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByRole('button', { name: 'Select sound: Saber ignition' }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: /Assign selected sound to/ }),
     ).toBeNull();
     focus('Select file');
     expect(
       screen
         .getByRole('button', { name: 'Assign selected sound to Select file' })
-        .hasAttribute('disabled')
+        .hasAttribute('disabled'),
     ).toBe(true);
   });
   it('commits multiple edits together and keeps app actions on saved sounds until then', async () => {
@@ -151,25 +160,25 @@ describe('Galactic soundboard', () => {
     expect(saved().assignments).toEqual(defaultAssignments);
     click('Dark side');
     expect(AudioMock).toHaveBeenLastCalledWith(
-      '/audio/galactic/saber-sith-sabian.mp3'
+      '/audio/galactic/saber-sith-sabian.mp3',
     );
     await saveAll();
     expect(saved().assignments.folderOpen).toBe('force');
     expect(saved().assignments.darkSide).toBe('blaster');
     click('Play Open folder');
     expect(AudioMock).toHaveBeenLastCalledWith(
-      '/audio/galactic/force-push-ihitokage.wav'
+      '/audio/galactic/force-push-ihitokage.wav',
     );
     click('Light side');
     click('Dark side');
     expect(AudioMock).toHaveBeenLastCalledWith(
-      '/audio/galactic/blaster-dimapain.mp3'
+      '/audio/galactic/blaster-dimapain.mp3',
     );
     view.unmount();
     setup();
     expect(within(pad('Open folder')).getByText('Force push')).toBeTruthy();
     expect(
-      within(pad('Switch to Dark Side')).getByText('Plasma blaster')
+      within(pad('Switch to Dark Side')).getByText('Plasma blaster'),
     ).toBeTruthy();
     expect(screen.queryByRole('textbox', { name: 'Search sounds' })).toBeNull();
   });
@@ -181,14 +190,14 @@ describe('Galactic soundboard', () => {
     expect(
       screen
         .getByRole('button', { name: 'Assign selected sound to Open folder' })
-        .hasAttribute('disabled')
+        .hasAttribute('disabled'),
     ).toBe(true);
     await saveAll();
     expect(pad('Open folder').disabled).toBe(true);
     expect(pad('Close folder').disabled).toBe(false);
     click('Play Close folder');
     expect(AudioMock).toHaveBeenLastCalledWith(
-      '/audio/galactic/saber-retract-sabian.mp3'
+      '/audio/galactic/saber-retract-sabian.mp3',
     );
     click('Mute sound effects');
     expect(pad('Close folder').disabled).toBe(true);
@@ -212,7 +221,7 @@ describe('Galactic soundboard', () => {
     expect(screen.getByText('Choose a pad to edit')).toBeTruthy();
     expect(screen.getByText('1 unsaved change')).toBeTruthy();
     expect(
-      screen.queryByRole('button', { name: /Assign selected sound to/ })
+      screen.queryByRole('button', { name: /Assign selected sound to/ }),
     ).toBeNull();
     focus('Close folder');
     assign('Close folder', 'Plasma extinguish');
@@ -236,7 +245,7 @@ describe('Galactic soundboard', () => {
     await saveAll();
     click('Play Open folder');
     expect(AudioMock).toHaveBeenLastCalledWith(
-      '/audio/galactic/blaster-dimapain.mp3'
+      '/audio/galactic/blaster-dimapain.mp3',
     );
     enter();
     click('Reset draft');
@@ -259,31 +268,31 @@ describe('Galactic soundboard', () => {
         },
         volume: 0.3,
         muted: false,
-      })
+      }),
     );
     setup();
     enter();
     focus('Open folder');
     choose('Saber swing');
     expect(AudioMock).toHaveBeenLastCalledWith(
-      '/audio/galactic/saber-swing-danlucaz.mp3'
+      '/audio/galactic/saber-swing-danlucaz.mp3',
     );
     choose('Plasma blaster');
     expect(AudioMock).toHaveBeenLastCalledWith(
-      '/audio/galactic/blaster-dimapain.mp3'
+      '/audio/galactic/blaster-dimapain.mp3',
     );
     choose('Saber swing');
     expect(AudioMock).toHaveBeenLastCalledWith(
-      '/audio/galactic/saber-swing-danlucaz.mp3'
+      '/audio/galactic/saber-swing-danlucaz.mp3',
     );
     click('Star selected sound');
     expect(
       screen
         .getByRole('button', { name: 'Unstar selected sound' })
-        .getAttribute('aria-pressed')
+        .getAttribute('aria-pressed'),
     ).toBe('true');
     expect(AudioMock).toHaveBeenLastCalledWith(
-      '/audio/galactic/droid-boot-plasterbrain.mp3'
+      '/audio/galactic/droid-boot-plasterbrain.mp3',
     );
     const download = screen.getByRole('link', {
       name: 'Download selected sound',
@@ -291,11 +300,11 @@ describe('Galactic soundboard', () => {
     download.addEventListener('click', (event) => event.preventDefault());
     fireEvent.click(download);
     expect(AudioMock).toHaveBeenLastCalledWith(
-      '/audio/galactic/blaster-dimapain.mp3'
+      '/audio/galactic/blaster-dimapain.mp3',
     );
     click('Play Saber swing');
     expect(AudioMock).toHaveBeenLastCalledWith(
-      '/audio/galactic/saber-swing-danlucaz.mp3'
+      '/audio/galactic/saber-swing-danlucaz.mp3',
     );
     fireEvent.change(screen.getByRole('textbox', { name: 'Search sounds' }), {
       target: { value: 'unfindable' },
