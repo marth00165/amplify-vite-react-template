@@ -6,13 +6,32 @@ import {
   render,
   screen,
   within,
+  waitFor,
 } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import GalacticArchive from '../GalacticArchive';
+import { loadSoundProfile, saveSoundProfile } from '../../api/soundProfile';
 import {
   defaultAssignments,
   soundSettingsKey,
 } from '../../utils/archiveSounds';
+
+const { authState, logout } = vi.hoisted(() => ({
+  authState: {
+    authStatus: 'unauthenticated',
+    user: undefined as undefined | { userId: string; username: string },
+  },
+  logout: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock('@aws-amplify/ui-react', () => ({
+  useAuthenticator: () => authState,
+  Authenticator: () => null,
+}));
+vi.mock('aws-amplify/auth', () => ({ signOut: logout }));
+vi.mock('../../api/soundProfile', () => ({
+  loadSoundProfile: vi.fn(),
+  saveSoundProfile: vi.fn(),
+}));
 
 const play = vi.fn().mockResolvedValue(undefined);
 const pause = vi.fn();
@@ -21,7 +40,11 @@ const AudioMock = vi.fn(function () {
 });
 beforeEach(() => {
   localStorage.clear();
+  authState.authStatus = 'unauthenticated';
+  authState.user = undefined;
   vi.clearAllMocks();
+  vi.mocked(loadSoundProfile).mockResolvedValue(null);
+  vi.mocked(saveSoundProfile).mockResolvedValue(undefined);
   vi.stubGlobal('Audio', AudioMock);
 });
 afterEach(() => {
@@ -46,11 +69,51 @@ const assign = (feature: string, sound: string) => {
   choose(sound);
   click(`Assign selected sound to ${feature}`);
 };
+const saveAll = async () => {
+  click('Save all sounds');
+  await screen.findByRole('button', { name: 'Edit sounds' });
+};
 const saved = () => JSON.parse(localStorage.getItem(soundSettingsKey)!);
 const pad = (name: string) =>
   screen.getByRole('button', { name: `Play ${name}` }) as HTMLButtonElement;
 
 describe('Galactic soundboard', () => {
+  it('keeps an account draft open when cloud saving fails, then saves it on retry', async () => {
+    authState.authStatus = 'authenticated';
+    authState.user = { userId: 'pilot-a', username: 'Pilot A' };
+    const profile = {
+      assignments: { ...defaultAssignments },
+      volume: 0.3,
+      muted: false,
+    };
+    vi.mocked(loadSoundProfile).mockResolvedValue(profile);
+    vi.mocked(saveSoundProfile).mockRejectedValueOnce(new Error('offline'));
+    setup();
+    await waitFor(() =>
+      expect(
+        screen
+          .getByRole('button', { name: 'Edit sounds' })
+          .hasAttribute('disabled')
+      ).toBe(false)
+    );
+    enter();
+    focus('Open folder');
+    assign('Open folder', 'Force push');
+    click('Save all sounds');
+    await screen.findByRole('alert');
+    expect(screen.getByRole('button', { name: 'Cancel editing' })).toBeTruthy();
+    expect(screen.getByText('1 unsaved change')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Edit sounds' })).toBeNull();
+    await saveAll();
+    expect(saveSoundProfile).toHaveBeenLastCalledWith(
+      'pilot-a',
+      expect.objectContaining({
+        assignments: expect.objectContaining({ folderOpen: 'force' }),
+      })
+    );
+    expect(within(pad('Open folder')).getByText('Force push')).toBeTruthy();
+  });
+
   it('starts with eight playback pads and enters a separate editing mode', () => {
     setup();
     expect(
@@ -78,7 +141,7 @@ describe('Galactic soundboard', () => {
         .hasAttribute('disabled')
     ).toBe(true);
   });
-  it('commits multiple edits together and keeps app actions on saved sounds until then', () => {
+  it('commits multiple edits together and keeps app actions on saved sounds until then', async () => {
     const view = setup();
     enter();
     focus('Open folder');
@@ -90,7 +153,7 @@ describe('Galactic soundboard', () => {
     expect(AudioMock).toHaveBeenLastCalledWith(
       '/audio/galactic/saber-sith-sabian.mp3'
     );
-    click('Save all sounds');
+    await saveAll();
     expect(saved().assignments.folderOpen).toBe('force');
     expect(saved().assignments.darkSide).toBe('blaster');
     click('Play Open folder');
@@ -110,7 +173,7 @@ describe('Galactic soundboard', () => {
     ).toBeTruthy();
     expect(screen.queryByRole('textbox', { name: 'Search sounds' })).toBeNull();
   });
-  it('can save no sound for either folder feature independently and respects mute', () => {
+  it('can save no sound for either folder feature independently and respects mute', async () => {
     setup();
     enter();
     focus('Open folder');
@@ -120,7 +183,7 @@ describe('Galactic soundboard', () => {
         .getByRole('button', { name: 'Assign selected sound to Open folder' })
         .hasAttribute('disabled')
     ).toBe(true);
-    click('Save all sounds');
+    await saveAll();
     expect(pad('Open folder').disabled).toBe(true);
     expect(pad('Close folder').disabled).toBe(false);
     click('Play Close folder');
@@ -134,7 +197,7 @@ describe('Galactic soundboard', () => {
     enter();
     focus('Close folder');
     click('No sound');
-    click('Save all sounds');
+    await saveAll();
     expect(pad('Open folder').disabled).toBe(true);
     expect(pad('Close folder').disabled).toBe(true);
     expect(saved().assignments.folderOpen).toBeNull();
@@ -161,7 +224,7 @@ describe('Galactic soundboard', () => {
     focus('Open folder');
     expect(screen.getByText('0 unsaved changes')).toBeTruthy();
   });
-  it('uses the latest draft sound for a focused pad and saves a draft reset only when requested', () => {
+  it('uses the latest draft sound for a focused pad and saves a draft reset only when requested', async () => {
     setup();
     enter();
     focus('Open folder');
@@ -170,7 +233,7 @@ describe('Galactic soundboard', () => {
     focus('Open folder');
     click('Assign selected sound to Open folder');
     expect(screen.getByText('1 unsaved change')).toBeTruthy();
-    click('Save all sounds');
+    await saveAll();
     click('Play Open folder');
     expect(AudioMock).toHaveBeenLastCalledWith(
       '/audio/galactic/blaster-dimapain.mp3'
@@ -181,7 +244,7 @@ describe('Galactic soundboard', () => {
     expect(within(pad('Open folder')).getByText('Plasma blaster')).toBeTruthy();
     enter();
     click('Reset draft');
-    click('Save all sounds');
+    await saveAll();
     expect(saved().assignments).toEqual(defaultAssignments);
   });
   it('previews the clicked sound name rather than the assigned Select file effect', () => {

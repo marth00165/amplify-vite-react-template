@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useAuthenticator } from '@aws-amplify/ui-react';
 import { Link } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
 import ArchiveSoundLab from '../components/galactic-archive/ArchiveSoundLab';
 import useArchiveSounds from '../hooks/useArchiveSounds';
+import SpaceshipAccount, {
+  SpaceshipAccountHandle,
+} from '../components/galactic-archive/SpaceshipAccount';
 
 const ignition = keyframes`
   from { transform: scaleY(0); opacity: 1; }
@@ -180,7 +184,7 @@ const Page = styled.div`
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    padding: 25px 0;
+    padding: 25px 0 130px;
     font: 8px/1.7 monospace;
     letter-spacing: 1px;
     color: var(--muted);
@@ -321,7 +325,16 @@ const Page = styled.div`
 `;
 
 export default function GalacticArchive() {
-  const sounds = useArchiveSounds();
+  const { user, authStatus } = useAuthenticator((context) => [
+    context.user,
+    context.authStatus,
+  ]);
+  const userId = authStatus === 'authenticated' ? user?.userId ?? null : null;
+  const ship = useRef<SpaceshipAccountHandle>(null);
+  const sounds = useArchiveSounds({
+    userId,
+    authReady: authStatus !== 'configuring',
+  });
   const [side, setSide] = useState<'light' | 'dark'>('light');
   const changeSide = (next: 'light' | 'dark') => {
     if (next === side) return;
@@ -366,12 +379,17 @@ export default function GalacticArchive() {
             <br />A little disturbance in the Force.
           </p>
         </div>
-        <ArchiveSoundLab sounds={sounds} />
+        <ArchiveSoundLab
+          key={userId ?? 'guest'}
+          sounds={sounds}
+          onSignIn={() => ship.current?.launch()}
+        />
         <footer className="galactic-footer">
           <span>✳ &nbsp; TUNE INTO THE FORCE.</span>
           <span>A fan-made soundboard · May the Force be with you.</span>
         </footer>
       </main>
+      <SpaceshipAccount ref={ship} />
     </Page>
   );
 }

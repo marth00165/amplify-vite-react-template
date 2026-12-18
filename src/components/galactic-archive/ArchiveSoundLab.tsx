@@ -100,6 +100,38 @@ const Soundboard = styled.section`
     margin: 0;
     color: var(--board-muted);
   }
+  .sb-profile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 24px 20px;
+    padding: 12px 14px;
+    border: 1px solid var(--board-border);
+    border-radius: 6px;
+    background: var(--board-inset);
+  }
+  .sb-profile p {
+    color: var(--board-muted);
+    font: 10px/1.7 monospace;
+    margin: 0;
+  }
+  .sb-profile strong {
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .sb-profile button {
+    color: var(--accent);
+    font-size: 11px;
+    text-decoration: underline;
+  }
+  .sb-profile-error {
+    margin: 0 24px 18px;
+    color: #ffb4a8;
+    font-size: 12px;
+    line-height: 1.7;
+  }
   .sb-pads {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -558,7 +590,13 @@ const padIcons: Record<SoundFeature, IconType> = {
   download: FiDownload,
   collapseAll: FiChevronsUp,
 };
-export default function ArchiveSoundLab({ sounds }: { sounds: ArchiveSounds }) {
+export default function ArchiveSoundLab({
+  sounds,
+  onSignIn,
+}: {
+  sounds: ArchiveSounds;
+  onSignIn?: () => void;
+}) {
   const [draft, setDraft] = useState<SoundAssignments | null>(null);
   const [focused, setFocused] = useState<SoundFeature | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -625,9 +663,10 @@ export default function ArchiveSoundLab({ sounds }: { sounds: ArchiveSounds }) {
     setFocused(null);
     setSelectedId(null);
   };
-  const save = () => {
+  const save = async () => {
     if (!draft) return;
-    sounds.saveAssignments(draft);
+    const saved = await sounds.saveAssignments(draft);
+    if (!saved) return;
     setDraft(null);
     setFocused(null);
     setSelectedId(null);
@@ -654,6 +693,7 @@ export default function ArchiveSoundLab({ sounds }: { sounds: ArchiveSounds }) {
           <label>
             Volume{' '}
             <input
+              disabled={sounds.isSaving}
               aria-label="Sound effects volume"
               type="range"
               min="0"
@@ -669,6 +709,7 @@ export default function ArchiveSoundLab({ sounds }: { sounds: ArchiveSounds }) {
               sounds.muted ? 'Unmute sound effects' : 'Mute sound effects'
             }
             aria-pressed={sounds.muted}
+            disabled={sounds.isSaving}
             onClick={sounds.toggleMuted}
           >
             {sounds.muted ? <FiVolumeX /> : <FiVolume2 />}
@@ -677,6 +718,7 @@ export default function ArchiveSoundLab({ sounds }: { sounds: ArchiveSounds }) {
           {editing ? (
             <>
               <button
+                disabled={sounds.isSaving}
                 onClick={() => {
                   sounds.stop();
                   setDraft({ ...defaultAssignments });
@@ -689,15 +731,28 @@ export default function ArchiveSoundLab({ sounds }: { sounds: ArchiveSounds }) {
               >
                 <FiRotateCcw /> Reset draft
               </button>
-              <button className="sb-secondary" onClick={cancelEditing}>
+              <button
+                className="sb-secondary"
+                disabled={sounds.isSaving}
+                onClick={cancelEditing}
+              >
                 Cancel editing
               </button>
-              <button className="sb-primary" onClick={save}>
-                <FiCheck /> Save all sounds
+              <button
+                className="sb-primary"
+                disabled={sounds.isSaving || !sounds.canEdit}
+                onClick={() => void save()}
+              >
+                <FiCheck />{' '}
+                {sounds.isSaving ? 'Saving profile...' : 'Save all sounds'}
               </button>
             </>
           ) : (
-            <button className="sb-primary" onClick={startEditing}>
+            <button
+              className="sb-primary"
+              disabled={!sounds.canEdit}
+              onClick={startEditing}
+            >
               <FiEdit2 /> Edit sounds
             </button>
           )}
@@ -708,6 +763,37 @@ export default function ArchiveSoundLab({ sounds }: { sounds: ArchiveSounds }) {
           ? 'Click a pad to focus it, then choose its sound below. Your app keeps using the saved sounds until you save all edits.'
           : 'Press a pad to play its sound. Edit sounds to customize the same sounds used by the app’s features.'}
       </p>
+      <div className="sb-profile">
+        <p>
+          {sounds.profileLoading ? (
+            'Loading your sound profile...'
+          ) : sounds.signedIn ? (
+            <>
+              <strong>ACCOUNT PROFILE</strong> ·{' '}
+              {sounds.syncStatus === 'saved'
+                ? 'Synced across devices'
+                : sounds.syncStatus === 'error'
+                ? 'Profile unavailable'
+                : 'Save your setup to sync across devices'}
+            </>
+          ) : (
+            <>
+              <strong>GUEST PILOT</strong> · Saves stay in this browser
+            </>
+          )}
+        </p>
+        {!sounds.signedIn && onSignIn && (
+          <button onClick={onSignIn}>Sign in to sync</button>
+        )}
+        {sounds.syncStatus === 'error' && (
+          <button onClick={sounds.retryProfile}>Retry profile</button>
+        )}
+      </div>
+      {sounds.syncError && (
+        <p className="sb-profile-error" role="alert">
+          {sounds.syncError}
+        </p>
+      )}
       <div className="sb-mode">
         <strong>{editing ? 'EDITING / DRAFT' : 'SAVED / PLAY MODE'}</strong>
         <span>
@@ -741,7 +827,7 @@ export default function ArchiveSoundLab({ sounds }: { sounds: ArchiveSounds }) {
                   : `Play ${feature.name}`
               }
               aria-pressed={editing ? focused === feature.id : undefined}
-              disabled={!editing && (!id || sounds.muted)}
+              disabled={sounds.isSaving || (!editing && (!id || sounds.muted))}
               onClick={() =>
                 editing ? focusPad(feature.id) : sounds.playFeature(feature.id)
               }
@@ -766,7 +852,11 @@ export default function ArchiveSoundLab({ sounds }: { sounds: ArchiveSounds }) {
         })}
       </div>
       {editing && (
-        <section aria-label="Assign sound space">
+        <section
+          aria-label="Assign sound space"
+          aria-busy={sounds.isSaving}
+          {...(sounds.isSaving ? { inert: '' } : {})}
+        >
           <div className="sb-editor-heading">
             <h3>Assign sound space</h3>
             <p>

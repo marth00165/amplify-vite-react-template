@@ -37,6 +37,17 @@ const schema = a.schema({
       allow.publicApiKey().to(['read']),
     ]),
 
+  SoundProfile: a
+    .model({
+      userId: a.string().required(),
+      settings: a.json().required(),
+      version: a.integer().default(1),
+    })
+    .identifier(['userId'])
+    .authorization((allow) => [
+      allow.ownerDefinedIn('userId').identityClaim('sub'),
+    ]),
+
   Transaction: a
     .model({
       userId: a.string().required(),
