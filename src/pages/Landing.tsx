@@ -105,6 +105,13 @@ type AppInfo = {
 export default function Landing() {
   const apps: AppInfo[] = [
     {
+      path: '/starwars',
+      title: 'The Jedi Archives',
+      description: 'Explore a searchable Star Wars file archive with lightsaber effects and intercepted transmissions.',
+      icon: '✳',
+      color: '#18251a',
+    },
+    {
       path: '/mahabharata',
       title: 'The Mahabharata',
       description: 'Read an expanded abridgment with chapter navigation, editorial notes, and an offline download.',

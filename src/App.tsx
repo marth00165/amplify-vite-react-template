@@ -26,6 +26,7 @@ import TrackerPublicPage from './pages/TrackerPublicPage';
 import MarketCycleAnalyzer from './pages/MarketCycleAnalyzer';
 import Samelle from './pages/Samelle';
 import Mahabharata from './pages/Mahabharata';
+import GalacticArchive from './pages/GalacticArchive';
 
 export default function App() {
   return (
@@ -51,6 +52,7 @@ export default function App() {
             element={<MarketCycleAnalyzer />}
           />
           <Route path='/samelle' element={<Samelle />} />
+          <Route path='/starwars' element={<GalacticArchive />} />
           <Route path='/mahabharata' element={<Mahabharata />} />
           <Route
             path='/foodChallenge/tracker/:trackerId'
