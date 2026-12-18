@@ -1,71 +1,377 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiArrowDown, FiArrowUpRight, FiChevronDown, FiChevronRight, FiChevronsUp, FiCode, FiDatabase, FiDownload, FiFileText, FiFolder, FiFolderPlus, FiGrid, FiSearch, FiShield, FiStar, FiTerminal, FiX, FiZap } from 'react-icons/fi';
-import './GalacticArchive.css';
+import styled, { keyframes } from 'styled-components';
+import ArchiveSoundLab from '../components/galactic-archive/ArchiveSoundLab';
+import useArchiveSounds from '../hooks/useArchiveSounds';
 
-type ArchiveNode = { id: string; name: string; extension?: string; files?: ArchiveNode[]; content?: string; size?: string };
-const file = (id: string, name: string, extension: string, content: string, size = '2.4 KB'): ArchiveNode => ({ id, name, extension, content, size });
-const archive: ArchiveNode[] = [
-  { id: 'rebellion', name: 'rebel-alliance', files: [
-    { id: 'operations', name: 'operations', files: [
-      file('hope', 'a-new-hope', '.md', '# OPERATION: A NEW HOPE\n\nPriority transmission · Alliance High Command\n\nOur mission is simple: restore freedom to the galaxy.\n\nMISSION OBJECTIVES\n01  Retrieve the stolen Death Star plans\n02  Deliver the data to the Rebel base on Yavin IV\n03  Identify a weakness in the battle station\n\nRendezvous at the Great Temple. Keep your comms encrypted.\n\nMay the Force be with you.'),
-      file('rogue', 'rogue-one-briefing', '.md', '# ROGUE ONE\n\nDestination: Scarif.\nRetrieve Project Stardust from the Imperial archive.\n\nRebellions are built on hope.'),
-      file('hoth', 'echo-base-protocol', '.json', '{\n  "base": "Echo",\n  "system": "Hoth",\n  "shield": "active",\n  "evacuation": "standby"\n}'),
-    ] },
-    { id: 'fleet', name: 'fleet-intelligence', files: [file('xwing', 'x-wing-schematics', '.json', '{\n  "craft": "T-65 X-wing",\n  "manufacturer": "Incom",\n  "s-foils": "attack position"\n}'), file('falcon', 'millennium-falcon', '.log', 'YT-1300 LIGHT FREIGHTER\n\nPilot: Han Solo\nCo-pilot: Chewbacca\n\nHyperdrive repairs completed. Probably.') ] },
-    file('fulcrum', 'fulcrum-transmission', '.log', 'ENCRYPTED CHANNEL // FULCRUM\n\nThe Imperial convoy departs at dawn.\nTrust in the Force. Stay in the shadows.'),
-  ] },
-  { id: 'jedi', name: 'jedi-order', files: [
-    { id: 'holocrons', name: 'holocrons', files: [file('code', 'the-jedi-code', '.md', '# THE JEDI CODE\n\nThere is no emotion, there is peace.\nThere is no ignorance, there is knowledge.\nThere is no passion, there is serenity.\nThere is no chaos, there is harmony.\nThere is no death, there is the Force.'), file('kyber', 'kyber-crystal-index', '.json', '{\n  "origin": "Ilum",\n  "resonance": "harmonious",\n  "colors": ["blue", "green", "violet"]\n}') ] },
-    file('training', 'padawan-training', '.md', '# PADAWAN TRAINING\n\nLesson 01: Patience.\nLesson 02: Listen to the living Force.\nLesson 03: Your focus determines your reality.'),
-  ] },
-  { id: 'empire', name: 'galactic-empire', files: [file('stardust', 'project-stardust', '.json', '{\n  "classification": "top secret",\n  "station": "DS-1",\n  "thermal_exhaust_port": "REDACTED"\n}'), file('vader', 'vader-directive', '.md', '# IMPERIAL DIRECTIVE\n\nLocate the stolen plans.\nBring the passengers to Lord Vader.')] },
-  { id: 'outer', name: 'outer-rim', files: [file('tatooine', 'tatooine-star-chart', '.json', '{\n  "suns": ["Tatoo I", "Tatoo II"],\n  "settlement": "Mos Eisley"\n}'), file('bounty', 'bounty-hunter-guild', '.log', 'GUILD CONTRACTS\n\nAll bounties must be confirmed by the guild.\nThis is the way.')] },
-  file('readme', 'galactic-field-guide', '.md', '# A GALAXY OF KNOWLEDGE\n\nExplore the archives. Discover the stories.\n\nSelect a file to intercept its transmission.'),
-];
-const label = (item: ArchiveNode): string => item.name + (item.extension && !item.name.endsWith(item.extension) ? item.extension : '');
-function filterNodes(nodes: ArchiveNode[], query: string): ArchiveNode[] {
-  return nodes.flatMap(node => {
-    if (label(node).toLowerCase().includes(query)) return [node];
-    const files = node.files && filterNodes(node.files, query);
-    return files?.length ? [{ ...node, files }] : [];
-  });
-}
-const allFiles = (nodes: ArchiveNode[]): ArchiveNode[] => nodes.flatMap(n => n.files ? allFiles(n.files) : [n]);
-const files = allFiles(archive);
-function FileGlyph({ item }: { item: ArchiveNode }) {
-  return item.files ? <FiFolder /> : item.extension === '.json' ? <FiCode /> : item.extension === '.log' ? <FiTerminal /> : <FiFileText />;
-}
+const ignition = keyframes`
+  from { transform: scaleY(0); opacity: 1; }
+  to { transform: scaleY(1); opacity: 1; }
+`;
+const retraction = keyframes`
+  from { transform: scaleY(1); opacity: 1; }
+  to { transform: scaleY(0); opacity: 0; }
+`;
+const reveal = keyframes`from { opacity: 0; } to { opacity: 1; }`;
+const conceal = keyframes`0%, 65% { opacity: 1; } 100% { opacity: 0; }`;
+const Page = styled.div`
+  --accent: #acdf86;
+  --glow: #98e37045;
+  --text: #d8ddd8;
+  --muted: #8e9b85;
+  --border: #2b3528;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 75% 0%, #25352355, transparent 45%),
+    #090c0b;
+  color: var(--text);
+  font-family: Inter, Arial, sans-serif;
+  font-size: 14px;
+  &.dark {
+    --accent: #ff7878;
+    --glow: #ff4b4b45;
+    --text: #ead6d6;
+    --muted: #bc9090;
+    --border: #482c2c;
+    background: radial-gradient(ellipse at 75% 0%, #501c1c55, transparent 45%),
+      #100909;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: 0;
+    border-radius: 5px;
+    padding: 0;
+    background: transparent;
+    color: var(--muted);
+  }
+  button:hover {
+    color: var(--text);
+    background: #ffffff07;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  svg {
+    flex-shrink: 0;
+  }
+  .galactic-header {
+    height: 86px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 5%;
+    gap: 20px;
+  }
+  .galactic-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 2px;
+  }
+  .galactic-brand > span:first-child {
+    font-size: 42px;
+    color: var(--accent);
+  }
+  .galactic-brand b {
+    display: block;
+    letter-spacing: 4px;
+    font-size: 17px;
+    margin-top: 4px;
+  }
+  .galactic-connection {
+    color: var(--muted);
+    font: 9px monospace;
+    letter-spacing: 1.5px;
+  }
+  .galactic-connection::before {
+    content: '';
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-right: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--glow);
+  }
+  .galactic-theme {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .galactic-theme button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+  .galactic-theme button[data-side='light'] {
+    --indicator: #a4df86;
+  }
+  .galactic-theme button[data-side='dark'] {
+    --indicator: #ff7878;
+  }
+  .galactic-theme button::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--indicator);
+    opacity: 0.65;
+    transition: opacity 0.2s, box-shadow 0.2s;
+  }
+  .galactic-theme button[aria-pressed='true']::before {
+    opacity: 1;
+    box-shadow: 0 0 8px var(--indicator);
+  }
+  .galactic-theme button[aria-pressed='true'] {
+    background: var(--glow);
+    color: var(--accent);
+  }
+  .galactic-main {
+    display: block;
+    max-width: 1240px;
+    margin: auto;
+    padding: 38px 44px 0;
+  }
+  .galactic-intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .galactic-intro small {
+    font: 9px monospace;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+  .galactic-intro h1 {
+    font-size: clamp(25px, 3vw, 36px);
+    font-weight: 500;
+    letter-spacing: -1px;
+    margin: 12px 0 0;
+  }
+  .galactic-intro p {
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--muted);
+    margin: 0;
+  }
+  .galactic-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 25px 0;
+    font: 8px/1.7 monospace;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+
+  .ga-tree {
+    display: block;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+  .ga-tree li {
+    position: relative;
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+  .ga-node {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 35px;
+    width: 100%;
+    position: relative;
+    text-align: left;
+    font-size: 12px;
+  }
+  .ga-node > .ga-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ga-chevron {
+    display: flex;
+    align-items: center;
+    width: 16px;
+    flex-shrink: 0;
+    overflow: visible;
+  }
+  .ga-node > svg {
+    font-size: 15px;
+  }
+  .ga-node.selected {
+    background: var(--glow);
+    color: var(--text);
+  }
+  .ga-node.selected::after {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 5px;
+    bottom: 5px;
+    width: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--glow);
+  }
+  .ga-branch {
+    position: relative;
+    animation: ${reveal} 0.35s ease-out;
+  }
+  .ga-tree li.file-tree-expanded::before {
+    content: '';
+    position: absolute;
+    left: calc(25.5px + var(--tree-depth, 0) * 23px);
+    top: 24px;
+    bottom: 0;
+    width: 3px;
+    z-index: 1;
+    border-radius: 0 0 3px 3px;
+    background: #f3fff0;
+    box-shadow: 0 0 3px var(--accent), 0 0 7px var(--accent),
+      0 0 12px var(--glow);
+    animation: ${ignition} 0.35s 0.14s ease-out both;
+    transform-origin: top;
+    pointer-events: none;
+  }
+  .ga-tree li.file-tree-closing::before {
+    animation: ${retraction} 380ms ease-in forwards;
+  }
+  .ga-tree li.file-tree-closing > .ga-branch {
+    animation: ${conceal} 500ms ease forwards;
+    pointer-events: none;
+  }
+  @media (max-width: 850px) {
+    .galactic-main {
+      padding: 28px 22px 0;
+    }
+    .galactic-connection {
+      display: none;
+    }
+  }
+  @media (max-width: 620px) {
+    .galactic-header {
+      height: 74px;
+      padding: 0 15px;
+      gap: 10px;
+    }
+    .galactic-brand {
+      font-size: 9px;
+      gap: 8px;
+    }
+    .galactic-brand b {
+      font-size: 12px;
+    }
+    .galactic-theme button {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px;
+      font-size: 10px;
+    }
+    .galactic-main {
+      padding: 25px 15px 0;
+    }
+    .galactic-intro {
+      display: block;
+    }
+    .galactic-intro p {
+      margin-top: 13px;
+    }
+    .galactic-footer {
+      flex-direction: column;
+      gap: 7px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+`;
+
 export default function GalacticArchive() {
-  const [query, setQuery] = useState('');
-  const [open, setOpen] = useState(new Set(['rebellion', 'operations', 'jedi']));
-  const [selected, setSelected] = useState(files[0]);
+  const sounds = useArchiveSounds();
   const [side, setSide] = useState<'light' | 'dark'>('light');
-  const [starred, setStarred] = useState(new Set<string>());
-  const [tab, setTab] = useState('all');
-  const [preview, setPreview] = useState(true);
-  const visible = useMemo(() => filterNodes(tab === 'starred' ? files.filter(f => starred.has(f.id)) : archive, query.toLowerCase().trim()), [query, tab, starred]);
-  const toggle = (id: string) => setOpen(prev => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-  const renderTree = (nodes: ArchiveNode[], depth = 0) => <ul className="ga-tree">{nodes.map(item => {
-    const expanded = !!item.files && (open.has(item.id) || !!query.trim());
-    return <li key={item.id}>
-      <button className={`ga-node ${selected.id === item.id ? 'selected' : ''} ${item.files ? 'folder' : `file ${item.extension?.slice(1)}`}`} style={{ paddingLeft: 18 + depth * 23 }} onClick={() => item.files ? toggle(item.id) : setSelected(item)} aria-expanded={item.files ? expanded : undefined}>
-        <span className="ga-chevron">{item.files && (expanded ? <FiChevronDown /> : <FiChevronRight />)}</span><FileGlyph item={item} /><span>{label(item)}</span>{item.files && <small>{allFiles(item.files).length}</small>}{starred.has(item.id) && <FiStar className="ga-starred" />}
-      </button>
-      {expanded && <div className="ga-branch" key={`${item.id}-expanded`}>{renderTree(item.files!, depth + 1)}</div>}
-    </li>;
-  })}</ul>;
-  const download = () => { const url = URL.createObjectURL(new Blob([selected.content || ''], { type: 'text/plain' })); const a = document.createElement('a'); a.href = url; a.download = label(selected); a.click(); URL.revokeObjectURL(url); };
-  return <div className={`galactic-archive ${side}`}>
-    <header className="ga-nav"><Link to="/" className="ga-brand"><span className="ga-insignia">✳</span><span>THE JEDI <b>ARCHIVES</b></span></Link><span className="ga-nav-caption">KNOWLEDGE IS THE PATH TO THE FORCE.</span><div className="ga-online"><i /> HOLO-NET CONNECTED</div></header>
-    <main className="ga-main">
-      <section className="ga-hero"><div><div className="ga-eyebrow"><span /> CORUSCANT · JEDI TEMPLE · SECTOR 07</div><h1>A galaxy of knowledge.<br /><em>At your command.</em></h1><p>From ancient holocrons to intercepted transmissions.<br />Explore the files that shaped a galaxy far, far away.</p><div className="ga-hero-meta"><span><FiDatabase /> {files.length} archived files</span><span><FiShield /> Alliance clearance</span><span className="ga-version">ARCHIVE v.04</span></div></div><div className="ga-orbit-art" aria-hidden="true"><div className="ga-orbit o1" /><div className="ga-orbit o2" /><div className="ga-planet"><div className="ga-dish" /><div className="ga-equator" /></div><span className="ga-art-label">DS-1 ORBITAL BATTLE STATION<br /><b>SCHEMATIC 001 / CLASSIFIED</b></span><span className="ga-art-cross">+</span></div></section>
-      <section className="ga-workspace"><div className="ga-workspace-top"><div><FiFolderPlus /><h2>Archive explorer</h2><span> / GALACTIC DATABASE</span></div><div className="ga-side-switch"><button className={side === 'light' ? 'active' : ''} onClick={() => setSide('light')}><i /> Light side</button><button className={side === 'dark' ? 'active' : ''} onClick={() => setSide('dark')}><i /> Dark side</button></div></div>
-        <div className="ga-tools"><label className="ga-search"><FiSearch /><input aria-label="Search archive" placeholder="Search the archives..." value={query} onChange={e => setQuery(e.target.value)} />{query ? <button aria-label="Clear search" onClick={() => setQuery('')}><FiX /></button> : <kbd>⌕</kbd>}</label><button className="ga-tool" onClick={() => setOpen(new Set())}><FiChevronsUp /> Collapse all</button><button className={`ga-tool ${preview ? 'enabled' : ''}`} onClick={() => setPreview(!preview)}><FiGrid /> Preview</button></div>
-        <div className={`ga-panels ${preview ? '' : 'no-preview'}`}><section className="ga-browser" aria-label="Archive file browser"><div className="ga-tabs"><button className={tab === 'all' ? 'active' : ''} onClick={() => setTab('all')}>All files <span>{files.length}</span></button><button className={tab === 'starred' ? 'active' : ''} onClick={() => setTab('starred')}><FiStar /> Starred <span>{starred.size}</span></button></div><div className="ga-tree-heading"><span>NAME</span><span><FiArrowDown /></span></div><div className="ga-tree-scroll">{visible.length ? renderTree(visible) : <div className="ga-empty"><FiSearch /><h3>{tab === 'starred' && !query ? 'Your personal holocron' : 'No transmissions found'}</h3><p>{tab === 'starred' && !query ? 'Star a file in the preview to save it here.' : 'Try a different file or faction name.'}</p></div>}</div><div className="ga-browser-footer"><i /> {query ? `${allFiles(visible).length} matching files` : 'All systems operational'}<span>READ ONLY</span></div></section>
-        {preview && <aside className="ga-preview"><div className="ga-preview-top"><span>FILE PREVIEW</span><div><button title={starred.has(selected.id) ? 'Unstar file' : 'Star file'} aria-label={starred.has(selected.id) ? 'Unstar file' : 'Star file'} className={starred.has(selected.id) ? 'is-starred' : ''} onClick={() => setStarred(prev => { const next = new Set(prev); if (next.has(selected.id)) next.delete(selected.id); else next.add(selected.id); return next; })}><FiStar /></button><button title="Download file" aria-label="Download file" onClick={download}><FiDownload /></button></div></div><div className="ga-file-info"><div className="ga-document"><FileGlyph item={selected} /></div><h3>{label(selected)}</h3><p>{selected.extension?.slice(1).toUpperCase()} DOCUMENT <span>·</span> {selected.size}</p><span className="ga-clearance"><FiShield /> DECLASSIFIED</span></div><div className="ga-transmission"><div><span /><b>TRANSMISSION CONTENTS</b><FiTerminal /></div><pre>{selected.content}</pre><div className="ga-end">— END OF TRANSMISSION —</div></div><div className="ga-preview-footer"><FiZap /><span>“The Force will be with you. Always.”<small>OBI-WAN KENOBI</small></span></div></aside>}
+  const changeSide = (next: 'light' | 'dark') => {
+    if (next === side) return;
+    setSide(next);
+    sounds.playFeature(next === 'light' ? 'lightSide' : 'darkSide');
+  };
+  return (
+    <Page className={side}>
+      <header className="galactic-header">
+        <Link to="/" className="galactic-brand">
+          <span>✳</span>
+          <span>
+            THE JEDI<b>SOUNDBOARD</b>
+          </span>
+        </Link>
+        <span className="galactic-connection">HOLO-NET AUDIO ONLINE</span>
+        <div className="galactic-theme">
+          <button
+            data-side="light"
+            aria-pressed={side === 'light'}
+            onClick={() => changeSide('light')}
+          >
+            Light side
+          </button>
+          <button
+            data-side="dark"
+            aria-pressed={side === 'dark'}
+            onClick={() => changeSide('dark')}
+          >
+            Dark side
+          </button>
         </div>
-      </section><footer className="ga-footer"><span>✳ &nbsp; PRESERVING THE PAST. PROTECTING THE FUTURE.</span><span>A fan-made archive · May the Force be with you. <FiArrowUpRight /></span></footer>
-    </main>
-  </div>;
+      </header>
+      <main className="galactic-main">
+        <div className="galactic-intro">
+          <div>
+            <small>GALACTIC AUDIO CONSOLE / SECTOR 07</small>
+            <h1>Your galaxy. Your sound.</h1>
+          </div>
+          <p>
+            Eight controls. A galaxy of sounds.
+            <br />A little disturbance in the Force.
+          </p>
+        </div>
+        <ArchiveSoundLab sounds={sounds} />
+        <footer className="galactic-footer">
+          <span>✳ &nbsp; TUNE INTO THE FORCE.</span>
+          <span>A fan-made soundboard · May the Force be with you.</span>
+        </footer>
+      </main>
+    </Page>
+  );
 }

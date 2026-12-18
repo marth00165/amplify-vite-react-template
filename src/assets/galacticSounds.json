@@ -1,0 +1,422 @@
+[
+  {
+    "id": "sabers",
+    "name": "Lightsabers",
+    "files": [
+      {
+        "id": "ignitions",
+        "name": "Ignitions",
+        "files": [
+          {
+            "id": "ignition",
+            "name": "Saber ignition",
+            "file": "saber-ignition-pip.mp3",
+            "creator": "pip_",
+            "source": "https://freesound.org/people/pip_/sounds/557194/",
+            "duration": "2.2s",
+            "description": "Layered synth ignition · the current favorite."
+          },
+          {
+            "id": "jedi-ignition",
+            "name": "Jedi ignition",
+            "file": "saber-jedi-sabian.mp3",
+            "creator": "Sabian Hibbs",
+            "source": "https://freesound.org/people/xFromarge1/sounds/520024/",
+            "duration": "2.2s",
+            "description": "A second synthetic saber start."
+          },
+          {
+            "id": "sith-ignition",
+            "name": "Sith ignition",
+            "file": "saber-sith-sabian.mp3",
+            "creator": "Sabian Hibbs",
+            "source": "https://freesound.org/people/xFromarge1/sounds/520025/",
+            "duration": "2.2s",
+            "description": "An alternate energy ignition for the Dark Side."
+          },
+          {
+            "id": "plasma-ignite-a",
+            "name": "Plasma ignition A",
+            "file": "plasma-ignite-a.mp3",
+            "creator": "RyanKingArt",
+            "source": "https://freesound.org/people/RyanKingArt/sounds/591431/",
+            "duration": "2.5s",
+            "description": "A layered laser sword start with a sizzling edge."
+          },
+          {
+            "id": "plasma-ignite-b",
+            "name": "Plasma ignition B",
+            "file": "plasma-ignite-b.mp3",
+            "creator": "RyanKingArt",
+            "source": "https://freesound.org/people/RyanKingArt/sounds/591430/",
+            "duration": "2.2s",
+            "description": "An alternate laser sword charge and ignition."
+          },
+          {
+            "id": "quick-ignite",
+            "name": "Quick saber ignition",
+            "file": "quick-ignite.mp3",
+            "creator": "gyzhor",
+            "source": "https://freesound.org/people/gyzhor/sounds/47126/",
+            "duration": "1.3s",
+            "description": "A quick ignition made with a microphone scrape and voice."
+          }
+        ]
+      },
+      {
+        "id": "retractions",
+        "name": "Retractions",
+        "files": [
+          {
+            "id": "retract",
+            "name": "Saber retract",
+            "file": "saber-retract-sabian.mp3",
+            "creator": "Sabian Hibbs",
+            "source": "https://freesound.org/people/xFromarge1/sounds/520026/",
+            "duration": "0.9s",
+            "description": "Short synthetic saber shutdown."
+          },
+          {
+            "id": "extinguish",
+            "name": "Plasma extinguish",
+            "file": "saber-extinguish-ryan.mp3",
+            "creator": "RyanKingArt",
+            "source": "https://freesound.org/people/RyanKingArt/sounds/591433/",
+            "duration": "2.5s",
+            "description": "A laser sword shutdown with a recorded sizzling tail."
+          },
+          {
+            "id": "plasma-shutdown",
+            "name": "Plasma shutdown",
+            "file": "plasma-shutdown.mp3",
+            "creator": "RyanKingArt",
+            "source": "https://freesound.org/people/RyanKingArt/sounds/591432/",
+            "duration": "2.3s",
+            "description": "A second sizzling laser sword power-down."
+          }
+        ]
+      },
+      {
+        "id": "swings",
+        "name": "Swings",
+        "files": [
+          {
+            "id": "swing",
+            "name": "Saber swing",
+            "file": "saber-swing-danlucaz.mp3",
+            "creator": "danlucaz",
+            "source": "https://freesound.org/people/danlucaz/sounds/517746/",
+            "duration": "2.5s",
+            "description": "Processed voice, reverb, and tremolo sweep."
+          },
+          {
+            "id": "saber-flourish",
+            "name": "Saber flourish",
+            "file": "saber-flourish.mp3",
+            "creator": "gyzhor",
+            "source": "https://freesound.org/people/gyzhor/sounds/47123/",
+            "duration": "6.3s",
+            "description": "An ignition, swings, and idle made with voice and microphone feedback."
+          }
+        ]
+      },
+      {
+        "id": "hums",
+        "name": "Hums & energy",
+        "files": [
+          {
+            "id": "saber-static",
+            "name": "Saber static hum",
+            "file": "saber-static.mp3",
+            "creator": "Sabian Hibbs",
+            "source": "https://freesound.org/people/xFromarge1/sounds/520027/",
+            "duration": "2.2s",
+            "description": "Synthetic saber idle with an electrical texture."
+          },
+          {
+            "id": "saber-energy",
+            "name": "Saber energy hum",
+            "file": "saber-energy.wav",
+            "creator": "Sabian Hibbs",
+            "source": "https://freesound.org/people/xFromarge1/sounds/520023/",
+            "duration": "3.5s",
+            "description": "A short excerpt from the completed synthetic idle loop."
+          },
+          {
+            "id": "saber-resonance",
+            "name": "Resonant saber hum",
+            "file": "saber-resonance.wav",
+            "creator": "gyzhor",
+            "source": "https://freesound.org/people/gyzhor/sounds/47127/",
+            "duration": "3.5s",
+            "description": "A short excerpt of the deep, undulating synthesized idle."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "force-powers",
+    "name": "Force powers",
+    "files": [
+      {
+        "id": "force",
+        "name": "Force push",
+        "file": "force-push-ihitokage.wav",
+        "creator": "ihitokage",
+        "source": "https://freesound.org/people/ihitokage/sounds/552038/",
+        "duration": "1.6s",
+        "description": "Short, deep bass impact."
+      },
+      {
+        "id": "force-pull",
+        "name": "Force pull",
+        "file": "force-pull-ihitokage.wav",
+        "creator": "ihitokage",
+        "source": "https://freesound.org/people/ihitokage/sounds/552038/",
+        "duration": "1.6s",
+        "description": "Another short pulse from the same Force session."
+      },
+      {
+        "id": "force-surge",
+        "name": "Force surge",
+        "file": "force-surge-ihitokage.wav",
+        "creator": "ihitokage",
+        "source": "https://freesound.org/people/ihitokage/sounds/552038/",
+        "duration": "2.5s",
+        "description": "A longer build and low-frequency release."
+      },
+      {
+        "id": "force-lightning",
+        "name": "Force lightning crackle",
+        "file": "force-lightning.wav",
+        "creator": "ihitokage",
+        "source": "https://freesound.org/people/ihitokage/sounds/449719/",
+        "duration": "2.0s",
+        "description": "A short electrical flash from a creator-made sparks recording."
+      },
+      {
+        "id": "force-grip",
+        "name": "Force grip",
+        "file": "force-grip-ihitokage.wav",
+        "creator": "ihitokage",
+        "source": "https://freesound.org/people/ihitokage/sounds/552038/",
+        "duration": "4.0s",
+        "description": "A sustained deep Force rumble for grip and choke effects."
+      }
+    ]
+  },
+  {
+    "id": "weapons",
+    "name": "Blasters & starships",
+    "files": [
+      {
+        "id": "blaster",
+        "name": "Plasma blaster",
+        "file": "blaster-dimapain.mp3",
+        "creator": "dimapain",
+        "source": "https://freesound.org/people/dimapain/sounds/867558/",
+        "duration": "2.6s",
+        "description": "Synthesized sci-fi weapon shot."
+      },
+      {
+        "id": "ion-cannon",
+        "name": "Ion cannon",
+        "file": "ion-cannon-qubodup.mp3",
+        "creator": "qubodup",
+        "source": "https://freesound.org/people/qubodup/sounds/814049/",
+        "duration": "6.5s",
+        "description": "A heavy orbital weapon blast, built from processed piano and drums."
+      },
+      {
+        "id": "pulse-laser",
+        "name": "Pulse laser",
+        "file": "pulse-laser.mp3",
+        "creator": "SamsterBirdies",
+        "source": "https://freesound.org/people/SamsterBirdies/sounds/542579/",
+        "duration": "1.8s",
+        "description": "A pitched white-noise pulse backed by square waves."
+      },
+      {
+        "id": "heavy-laser",
+        "name": "Heavy laser bolt",
+        "file": "heavy-laser.mp3",
+        "creator": "SamsterBirdies",
+        "source": "https://freesound.org/people/SamsterBirdies/sounds/500586/",
+        "duration": "6.8s",
+        "description": "Alternating square and sawtooth laser synthesis."
+      },
+      {
+        "id": "muffled-blast",
+        "name": "Muffled blaster shot",
+        "file": "muffled-blast.mp3",
+        "creator": "SamsterBirdies",
+        "source": "https://freesound.org/people/SamsterBirdies/sounds/489428/",
+        "duration": "1.0s",
+        "description": "A laser-like shot recorded from warped sheet metal."
+      },
+      {
+        "id": "laser-bolt",
+        "name": "Laser bolt",
+        "file": "laser-bolt.mp3",
+        "creator": "SamsterBirdies",
+        "source": "https://freesound.org/people/SamsterBirdies/sounds/470903/",
+        "duration": "5.9s",
+        "description": "An Audacity-designed laser weapon effect."
+      }
+    ]
+  },
+  {
+    "id": "droids",
+    "name": "Droids & transmissions",
+    "files": [
+      {
+        "id": "droid",
+        "name": "Astromech boot",
+        "file": "droid-boot-plasterbrain.mp3",
+        "creator": "plasterbrain",
+        "source": "https://freesound.org/people/plasterbrain/sounds/266166/",
+        "duration": "2.9s",
+        "description": "A small robotic companion waking up."
+      },
+      {
+        "id": "droid-1",
+        "name": "Droid response 01",
+        "file": "droid-1.mp3",
+        "creator": "rubberduck9999",
+        "source": "https://freesound.org/people/rubberduck9999/sounds/676302/",
+        "duration": "1.0s",
+        "description": "A synthesized droid response made in Ardour and Surge."
+      },
+      {
+        "id": "droid-2",
+        "name": "Droid response 02",
+        "file": "droid-2.mp3",
+        "creator": "rubberduck9999",
+        "source": "https://freesound.org/people/rubberduck9999/sounds/676303/",
+        "duration": "0.8s",
+        "description": "A synthesized droid response made in Ardour and Surge."
+      },
+      {
+        "id": "droid-3",
+        "name": "Droid response 03",
+        "file": "droid-3.mp3",
+        "creator": "rubberduck9999",
+        "source": "https://freesound.org/people/rubberduck9999/sounds/676304/",
+        "duration": "0.9s",
+        "description": "A synthesized droid response made in Ardour and Surge."
+      },
+      {
+        "id": "droid-4",
+        "name": "Droid response 04",
+        "file": "droid-4.mp3",
+        "creator": "rubberduck9999",
+        "source": "https://freesound.org/people/rubberduck9999/sounds/676305/",
+        "duration": "1.2s",
+        "description": "A synthesized droid response made in Ardour and Surge."
+      },
+      {
+        "id": "droid-5",
+        "name": "Droid response 05",
+        "file": "droid-5.mp3",
+        "creator": "rubberduck9999",
+        "source": "https://freesound.org/people/rubberduck9999/sounds/676306/",
+        "duration": "1.0s",
+        "description": "A synthesized droid response made in Ardour and Surge."
+      }
+    ]
+  },
+  {
+    "id": "ships",
+    "name": "Starships & airlocks",
+    "files": [
+      {
+        "id": "airlock-open",
+        "name": "Airlock opening",
+        "file": "airlock-open.wav",
+        "creator": "RyanKingArt",
+        "source": "https://freesound.org/people/RyanKingArt/sounds/607265/",
+        "duration": "3.0s",
+        "description": "A short opening excerpt from a sci-fi door and airlock recording."
+      },
+      {
+        "id": "airlock-close",
+        "name": "Airlock closing",
+        "file": "airlock-close.wav",
+        "creator": "RyanKingArt",
+        "source": "https://freesound.org/people/RyanKingArt/sounds/607265/",
+        "duration": "3.0s",
+        "description": "A closing excerpt from the same sci-fi door recording."
+      },
+      {
+        "id": "ship-reactor",
+        "name": "Starship reactor",
+        "file": "ship-reactor.wav",
+        "creator": "Vospi",
+        "source": "https://freesound.org/people/Vospi/sounds/343738/",
+        "duration": "5.0s",
+        "description": "A short granular-synthesis spacecraft drone."
+      }
+    ]
+  },
+  {
+    "id": "alerts",
+    "name": "Cockpit alerts & alarms",
+    "files": [
+      {
+        "id": "warning-beep",
+        "name": "Warning beep",
+        "file": "warning-beep.mp3",
+        "creator": "Qvantor",
+        "source": "https://freesound.org/people/Qvantor/sounds/882941/",
+        "duration": "2.6s",
+        "description": "A creator-made Chisper synth alarm for cockpit and ship systems."
+      },
+      {
+        "id": "missile-lock",
+        "name": "Missile lock warning",
+        "file": "missile-lock.mp3",
+        "creator": "Qvantor",
+        "source": "https://freesound.org/people/Qvantor/sounds/882940/",
+        "duration": "3.7s",
+        "description": "A creator-made Chisper synth alarm for cockpit and ship systems."
+      },
+      {
+        "id": "power-warning",
+        "name": "Power-cell warning",
+        "file": "power-warning.mp3",
+        "creator": "Qvantor",
+        "source": "https://freesound.org/people/Qvantor/sounds/882939/",
+        "duration": "2.4s",
+        "description": "A creator-made Chisper synth alarm for cockpit and ship systems."
+      },
+      {
+        "id": "ship-alarm",
+        "name": "Starship alarm",
+        "file": "ship-alarm.mp3",
+        "creator": "Qvantor",
+        "source": "https://freesound.org/people/Qvantor/sounds/882938/",
+        "duration": "8.8s",
+        "description": "A creator-made Chisper synth alarm for cockpit and ship systems."
+      },
+      {
+        "id": "self-destruct",
+        "name": "Self-destruct sequence",
+        "file": "self-destruct.mp3",
+        "creator": "Qvantor",
+        "source": "https://freesound.org/people/Qvantor/sounds/882937/",
+        "duration": "9.1s",
+        "description": "A creator-made Chisper synth alarm for cockpit and ship systems."
+      },
+      {
+        "id": "red-alert",
+        "name": "Red alert",
+        "file": "red-alert.mp3",
+        "creator": "Qvantor",
+        "source": "https://freesound.org/people/Qvantor/sounds/882936/",
+        "duration": "6.1s",
+        "description": "A creator-made Chisper synth alarm for cockpit and ship systems."
+      }
+    ]
+  }
+]

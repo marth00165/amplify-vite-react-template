@@ -106,8 +106,8 @@ export default function Landing() {
   const apps: AppInfo[] = [
     {
       path: '/starwars',
-      title: 'The Jedi Archives',
-      description: 'Explore a searchable Star Wars file archive with lightsaber effects and intercepted transmissions.',
+      title: 'The Jedi Soundboard',
+      description: 'Create your own Star Wars inspired soundboard with 40 sounds and eight customizable feature pads.',
       icon: '✳',
       color: '#18251a',
     },
